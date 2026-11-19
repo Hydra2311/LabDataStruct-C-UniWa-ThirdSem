@@ -5,6 +5,7 @@
 struct Stack copystack (struct Stack *);
 struct StackList * copyslist (struct StackList **);
 struct Oura copyoura (struct Oura *);
+struct OuraList * copyolist(struct OuraList **mains);
 
 int main()
 {
@@ -38,8 +39,6 @@ int main()
         if (number != -1) 
             printf("%d\n",number);
     }
-
-    free(mystack.stack);
 
     printf("\n\n\n");
 
@@ -95,14 +94,43 @@ int main()
             printf("%d\n",number);
     }
 
+    struct OuraList *queue = initolist();
+
+    enlist(&queue, 10);
+    enlist(&queue, 20);
+    enlist(&queue, 30);
+
+    struct OuraList *copy = copyolist(&queue);
+
+    printf("---Βασική Λίστα Ουρά---\n");
+    while (queue != NULL)
+    {
+        printf("%d\n", delist(&queue)); 
+    }
+
+    printf("---Αντιγραμμένη Λίστα Ουρά---\n");
+    while (copy != NULL)
+    {
+        printf("%d\n", delist(&copy)); 
+    }
+
+    free(cpstack.stack);
+    free(queue1.oura);
+    free(copyoura1.oura);
+    free(mystack.stack);
+
     return 0;
 }
 
     struct Stack copystack (struct Stack *mains)
     {
         int number,elements = mains->top;
-        struct Stack temp = init(elements);
         struct Stack final = init(mains->size);
+        if (elements == 0) 
+        {
+            return final;
+        }
+        struct Stack temp = init(elements);
 
         for(int i=0;i<elements;i++)
         {
@@ -156,4 +184,19 @@ struct Oura copyoura (struct Oura *basic)
     }
 
     return final;
+}
+
+struct OuraList * copyolist(struct OuraList **mains)
+{
+    int number;
+    struct OuraList *temp = *mains;
+    struct OuraList *copied = initolist();
+
+    while (temp != NULL)
+    {
+        enlist(&copied,temp->number);
+        temp = temp->back;
+    }
+
+    return copied;
 }

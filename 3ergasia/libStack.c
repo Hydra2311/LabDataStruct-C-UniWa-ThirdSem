@@ -1,11 +1,11 @@
-/* (Για το ερώτημα 1 απά τα προαιρετικά όπου υπάρχει μία ερώτηση)
+/* (Για το ερώτημα 1 από τα προαιρετικά όπου υπάρχει μία ερώτηση)
 
     Ερώτηση : Γιατί δεν χρειάζεται παρόμοια λειτουργικότητα η υλοποίηση του 2ου ερωτήματος;
     
     Απάντηση : Εφόσον η λίστα από nodes που αποτελούν το stack δεν είναι περιορισμένου
     μεγέθους αλλά μπορεί να μεταβληθεί αφαιρώντας ή προσθέτοντας, εάν κάθε φορά
     που αφαιρούμε ένα node κάνουμε και free το memory που κρατάει τότε στο τέλος
-    δεν θα μας μέινει κάποιο άδειο κουτί χώρου όπως στον στατικό πίνακα. Επομένως
+    δεν θα μας μείνει κάποιο άδειο κουτί χώρου όπως στον στατικό πίνακα. Επομένως
     στον στατικό πίνακα αφού θα έχουμε τελειώσει με την χρήση του θα πρέπει να
     διαχειριστούμε την μνήμη που μένει, ενώ στην λίστα διαχειρίζεται κατευθείαν.*/
 
@@ -37,6 +37,12 @@ void push (struct Stack *initi,int numb)
         return;
     }
 
+    if (initi->stack == NULL)
+    {
+        fprintf(stderr,"Το stack έχει διαγραφεί\n");
+        return;
+    }
+
     initi->stack[initi->top] = numb;
     initi->top++;
 }
@@ -47,6 +53,8 @@ int pop (struct Stack *init)
 
     if (init->top <= 0)
     {
+        if (init->stack == NULL) 
+            return -1;
         fprintf(stdout,"Το stack είναι άδειο. Να διαγραφεί(1/0)? ");
         int choice;
         scanf("%d",&choice);
@@ -126,6 +134,12 @@ struct Oura inito (int size)
 
 void enqueue (struct Oura *foradd,int number)
 {
+    if (foradd->oura == NULL)
+    {
+        fprintf(stderr,"Η ουρά έχει διαγραφεί\n");
+        return;
+    }
+
     if (foradd->back >= foradd->size)
     {
         if (foradd->front == 0)
@@ -171,4 +185,61 @@ int dequeue (struct Oura *fordel)
     fordel->front++;
 
     return number;
+}
+
+struct OuraList *initolist ()
+{
+    return NULL;
+}
+
+void enlist (struct OuraList **lista, int numb)
+{
+    struct OuraList *new = (struct OuraList *)malloc(sizeof(struct OuraList));
+    if (new == NULL)
+    {
+        fprintf(stderr,"Αδυναμία παραχώρησης μνήμης\n");
+        exit(-1);        
+    }
+
+    new->number = numb;
+    new->back = NULL;
+
+    if (*lista == NULL)
+    {
+        new->front = NULL;
+        *lista = new;
+        return;
+    }
+
+    struct OuraList *frontest = *lista;
+
+    while (frontest->back != NULL)
+    {
+        frontest = frontest->back;
+    }
+    frontest->back = new;
+    new->front = frontest;
+}
+
+int delist (struct OuraList **lista)
+{
+    if (*lista == NULL)
+    {
+        printf("Άδεια ουρά\n");
+        return -1;
+    }
+
+    struct OuraList *temp = *lista;
+
+    int numbfrtn = temp->number;
+
+    *lista = temp->back;
+
+    if (*lista != NULL)
+    {
+        (*lista)->front = NULL;
+    }
+
+    free(temp);
+    return numbfrtn;
 }
