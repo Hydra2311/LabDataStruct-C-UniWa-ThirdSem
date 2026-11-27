@@ -18,5 +18,7 @@ Student *init();
 void add(Student **lista, Student *news);
 Student * search(Student **lista,void *depends,int type);
 void deleten(Student **lista,unsigned int AM);
+Student * reachtop(Student *lista);
+void massdel (Student **lista);
 
 #endif

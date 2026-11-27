@@ -115,11 +115,45 @@ void deleten(Student **lista,unsigned int am)
     {
         if (temp->AM == am)
         {
-            (temp->previous)->next = temp->next;
-            (temp->next)->previous = temp->previous;
+            if (temp->previous != NULL)
+                (temp->previous)->next = temp->next;
+            else
+                *lista = temp->next;
+            if (temp->next != NULL)
+                (temp->next)->previous = temp->previous;
             free(temp);
             return;
         }
         temp = temp->next;
     }
+}
+
+Student * reachtop(Student *lista)
+{
+    if (lista == NULL)
+        return NULL;
+
+    Student *temp = lista;
+
+    while (temp->next != NULL)
+    {
+        temp = temp->next;
+    }
+
+    return temp;
+}
+
+void massdel (Student **lista)
+{
+    Student *top = reachtop(*lista);
+    Student *temp;
+
+    while(top != NULL)
+    {
+        temp = top;
+        top = top->previous;
+        free(temp);
+    }
+
+    *lista = NULL;
 }

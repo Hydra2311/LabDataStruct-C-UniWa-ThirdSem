@@ -44,6 +44,7 @@ int main()
 
     printf("===ΕΚΤΎΠΩΣΗ ΛΊΣΤΑΣ===\n\n");
     printl(lista);
+    printf("\n");
 
     printf("===ΈΛΕΓΧΟΣ SEARCH===\n\n");
 
@@ -58,33 +59,64 @@ int main()
         fprintf(stdout,"(Από SearchAM=33564)\nAM: %u, Name: %s\n",Am->AM,Am->namesur);
     if (Name != NULL)
         fprintf(stdout,"(Από SearchSur=Kenzou Tenma)\nAM: %u, Name: %s\n",Name->AM,Name->namesur);
+    printf("\n");
 
     printf("===ΕΚΤΎΠΩΣΗ ΜΕ ΒΆΣΗ ΕΞΆΜΗΝΟ\n\n");
     printlsem(lista,3);
     printlsem(lista,6);
+    printf("\n");
 
     printf("===ΝΕΑ ΛΙΣΤΑ ΜΕ ΒΑΣΗ ΕΞΆΜΗΝΟ===\n\n");
     Student *nealista = init();
     exactsem(lista,&nealista,5);
     printf("Για εξάμηνο 5\n");
     printl(nealista);
+    printf("\n");
     
     printf("===ΑΦΑΙΡΕΣΗ ΤΟΥ ΦΟΙΤΗΤΉ HEINRICH LUNGE===\n\n");
     deleten(&lista,50843);
     printl(lista);
+    printf("\n");
 
     printf("===ΑΛΛΑΓΉ ΑΜ ΤΟΥ KENZOU TENMA===\n\n");
     changeam(&lista,12234,88888);
     printf("(Από 12234 σε 88888)\n");
+    printf("\n");
+
+    printf("===ΑΛΛΑΓΉ ΑΜ ΓΙΑ ΛΆΘΟΣ===\n\n");
+    changeam(&lista,88888,33564);
+    printf("\n");
 
     printf("===ΑΛΛΑΓΉ ΟΝ/ΕΠ ΤΗΣ ANNIE LIEBERT===\n\n");
     changename(&lista,33564,"Nina Fortner");
     printf("(Από Annie Liebert σε Nina Fortner)\n");  
+    printf("\n");
 
     printf("===ΑΛΛΑΓΉ ΕΞΑΜΉΝΟΥ ΤΟΥ JOHAN LIEBERT===\n\n");
     changesem(&lista,34254,9);
     printf("(Από 3 σε 9)\n");
     printl(lista);    
+    printf("\n");
+
+    printf("===ΔΙΑΓΡΑΦΗ ΌΛΩΝ ΤΩΝ ΚΌΜΒΩΝ===\n\n");
+    massdel(&lista);
+    printf("\n");
+
+    printf("===ΕΠΑΝΑΤΟΠΟΘΈΤΗΣΗ ΦΟΙΤΗΤΩΝ ΣΤΗΝ ΛΊΣΤΑ ΓΙΑ ΈΛΕΓΧΟ===\n\n");
+    Student *fortest1 = (Student *)malloc(sizeof(Student));
+    Student *fortest2 = (Student *)malloc(sizeof(Student));
+
+    fortest1->AM = 23809;
+    strcpy(fortest1->namesur,"Dieter");
+    fortest1->semester = 1;
+    add(&lista,fortest1);
+
+    fortest2->AM = 18237;
+    strcpy(fortest2->namesur,"Martin Reest");
+    fortest2->semester = 5;
+    add(&lista,fortest2);
+
+    printl(lista);
 
     return 0;
 }
@@ -160,16 +192,25 @@ void changeam(Student **lista,unsigned int oldam,unsigned int newam)
         return;
     }    
 
-    Student *temp = *lista;
-
-    while (temp != NULL)
+    if (search(lista,&newam,1) != NULL)
     {
-        if (temp->AM == oldam)
-        {
-            temp->AM = newam;
-        }
-        temp = temp->next;
+        fprintf(stderr,"Το ΑΜ %u που δόθηκε χρησιμοποιείται ήδη\n",newam);
+        return;
     }
+
+    Student *studold = search(lista,&oldam,1);
+    if (studold == NULL)
+    {
+        return;
+    }
+
+    Student *studnew = (Student *)malloc(sizeof(Student));
+    studnew->AM = newam;
+    strcpy(studnew->namesur,studold->namesur);
+    studnew->semester = studold->semester;
+
+    deleten(lista,oldam);
+    add(lista,studnew);
 }
 
 void changename(Student **lista,unsigned int am,char *newname)
